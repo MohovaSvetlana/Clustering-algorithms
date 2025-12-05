@@ -6,20 +6,16 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
-from data import points_sets, possible_clusters
+from data import points_sets
 
 
-cur_set = "but"
+current_set = "butterfly"
 algorithm = 1
 
+data = pd.DataFrame(points_sets[current_set])
 
-data = pd.DataFrame(points_sets[cur_set])
-plot = sns.scatterplot(x=data[0], y=data[1], hue=possible_clusters[cur_set])
-plot.set_title("Предполагаемые кластеры")
-plt.show()
-
-X = np.array(points_sets[cur_set])
-answers = np.array(possible_clusters[cur_set])
+X = np.array(points_sets[current_set])
+partitioning = np.zeros(X.shape[0])
 np.set_printoptions(formatter={'float': '{:0.2f}'.format})
 
 
@@ -35,14 +31,23 @@ if __name__ == "__main__":
 
         print("Result U:")
         print(c_means.U)
-        print("Centers:")
+        print("Centroids:")
         print(c_means.V)
+        partitioning = np.argmax(c_means.U, axis=0)
 
     elif algorithm == 2:
-        k_means = KMeans(X, answers, k=3)
-        new_points = [(7, 4), (11, 4)]
-        print(k_means.find_clusters(np.array(new_points)))
+        k_means = KMeans(X)
+        print(f"Primary P:\n {k_means.P}\n", "-" * 50)
+
+        k_means.find_p()
+        print(f"Result P:\n {k_means.P}")
+        print(f"Centroids:\n {k_means.V}")
+        partitioning = k_means.P
 
     elif algorithm == 3:
         hierarchical = HierarchicalClustering(X)
-        print(hierarchical.find_clusters())
+        partitioning = hierarchical.find_clusters()
+        print(f"Result: {partitioning}")
+
+    plot = sns.scatterplot(x=data[0], y=data[1], hue=partitioning)
+    plt.show()

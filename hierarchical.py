@@ -92,10 +92,7 @@ class DisjointSet:
         return parent_y
 
     def make_clusters(self):
-        clusters = dict()
-        for ix in range(len(self._nodes)):
-            clusters[self.find(ix).ix] = clusters.get(self.find(ix).ix, []) + [ix]
-        return list(clusters.values())
+        return [self.find(i).ix for i in range(len(self._nodes))]
 
 
 class Node:
